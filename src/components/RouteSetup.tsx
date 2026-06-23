@@ -18,6 +18,7 @@ export function RouteSetup({ onStartDriving, savedRoutes, onSaveRoute, onDeleteR
 
   const [currentRoute, setCurrentRoute] = useState<SavedRoute | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -49,6 +50,31 @@ export function RouteSetup({ onStartDriving, savedRoutes, onSaveRoute, onDeleteR
 
     originAC.addListener('place_changed', () => { /* value tracked via ref */ });
     destAC.addListener('place_changed', () => { /* value tracked via ref */ });
+
+    // Try to detect current location for the origin field
+    if (navigator.geolocation) {
+      setIsLocating(true);
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const latLng = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          try {
+            const geocoder = new google.maps.Geocoder();
+            const response = await geocoder.geocode({ location: latLng });
+            if (response.results[0] && originInputRef.current) {
+              originInputRef.current.value = response.results[0].formatted_address;
+            }
+            map.setCenter(latLng);
+            map.setZoom(14);
+          } catch {
+            // Geocoding failed, leave input empty
+          } finally {
+            setIsLocating(false);
+          }
+        },
+        () => setIsLocating(false),
+        { timeout: 8000, enableHighAccuracy: false },
+      );
+    }
   }, []);
 
   async function handleGetRoute() {
@@ -106,12 +132,16 @@ export function RouteSetup({ onStartDriving, savedRoutes, onSaveRoute, onDeleteR
 
         <div className="route-form">
           <div className="input-group">
-            <label className="input-label">起點</label>
+            <label className="input-label">
+              起點
+              {isLocating && <span className="locating-badge">📍 定位中...</span>}
+            </label>
             <input
               ref={originInputRef}
               className="input"
               type="text"
-              placeholder="例：台北車站"
+              placeholder={isLocating ? '正在取得你的位置...' : '例：台北車站'}
+              disabled={isLocating}
             />
           </div>
           <div className="input-group">
@@ -129,7 +159,7 @@ export function RouteSetup({ onStartDriving, savedRoutes, onSaveRoute, onDeleteR
           <button
             className="btn btn-primary btn-full"
             onClick={handleGetRoute}
-            disabled={isLoading}
+            disabled={isLoading || isLocating}
           >
             {isLoading ? '搜尋中...' : '取得路線'}
           </button>
