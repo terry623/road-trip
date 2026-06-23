@@ -187,8 +187,7 @@ export function StreetViewDriver({ route, onExit }: Props) {
     return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`;
   }
 
-  const originShort = route.origin.split(',')[0];
-  const destShort = route.destination.split(',')[0];
+  const destShort = route.destLabel || route.destination.split(',')[0];
 
   return (
     <div className="sv-container">
@@ -214,10 +213,6 @@ export function StreetViewDriver({ route, onExit }: Props) {
         <div className="hud-bottom">
           {/* Left: Route info + reset */}
           <div className="hud-panel hud-route-panel">
-            <div className="hud-waypoint">
-              <span className="hud-wp-dot wp-start" />
-              <span className="hud-wp-name">{originShort}</span>
-            </div>
             <div className="hud-progress-row">
               <div className="hud-track">
                 <div className="hud-fill" style={{ width: `${progress}%` }} />

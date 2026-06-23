@@ -8,6 +8,8 @@ export interface SavedRoute {
   name: string;
   origin: string;
   destination: string;
+  originLabel: string;
+  destLabel: string;
   createdAt: number;
   points: RoutePoint[];
   totalDistance: string;

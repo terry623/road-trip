@@ -106,9 +106,11 @@ export function RouteSetup({ onStartDriving, savedRoutes, onSaveRoute, onDeleteR
 
       const route: SavedRoute = {
         id: crypto.randomUUID(),
-        name: `${leg.start_address.split(',')[0]} → ${leg.end_address.split(',')[0]}`,
+        name: `${origin} → ${destination}`,
         origin: leg.start_address,
         destination: leg.end_address,
+        originLabel: origin,
+        destLabel: destination,
         createdAt: Date.now(),
         points,
         totalDistance: leg.distance?.text ?? '',
